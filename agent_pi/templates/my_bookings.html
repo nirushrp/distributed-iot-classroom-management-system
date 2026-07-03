@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}My Bookings{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1>My Bookings</h1><p>View, check in, return and cancel your reservations</p></div>
+  <a href="{{ url_for('booking.search_rooms') }}" class="btn btn-primary">+ Book a Room</a>
+</div>
+{% if bookings %}
+<div class="card" style="padding:0; overflow:hidden;">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>ID</th><th>Room</th><th>Start</th><th>End</th><th>Status</th><th>Token</th><th>QR</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for b in bookings %}
+        <tr>
+          <td style="color:#aaa; font-size:.8rem; font-family:monospace;">#{{ b.booking_id }}</td>
+          <td><div class="room-name">{{ b.room_name or 'Room '~b.room_id }}</div><div class="room-id">ID: {{ b.room_id }}</div></td>
+          <td style="font-size:.85rem; white-space:nowrap;">{{ b.start_time }}</td>
+          <td style="font-size:.85rem; white-space:nowrap;">{{ b.end_time }}</td>
+          <td>
+            {% set s = b.status | lower %}
+            {% if s=='active' %}<span class="badge badge-active">Active</span>
+            {% elif s=='cancelled' %}<span class="badge badge-cancelled">Cancelled</span>
+            {% elif s=='completed' %}<span class="badge badge-completed">Completed</span>
+            {% else %}<span class="badge" style="background:rgba(52,152,219,0.2);color:#85c1e9;">{{ b.status|title }}</span>{% endif %}
+          </td>
+          <td>
+            {% if b.token and not b.token_used %}
+              <button class="btn btn-secondary btn-sm" onclick="showToken('{{ b.token }}')">👁 View</button>
+            {% elif b.token_used %}<span style="color:#aaa; font-size:.78rem;">Used ✓</span>
+            {% else %}<span style="color:#555;">—</span>{% endif %}
+          </td>
+          <td>
+            {% if b.token and not b.token_used and b.status|lower == 'active' %}
+              <img src="{{ master_qr_base_url }}/{{ b.qr_code if b.qr_code else 'qr_booking_' ~ b.booking_id ~ '.png' }}"
+     alt="Booking QR"
+     style="width:70px; height:70px; background:white; padding:4px; border-radius:6px;">
+            {% else %}
+              <span style="color:#555;">—</span>
+            {% endif %}
+          </td>
+          <td>
+            <div style="display:flex; flex-wrap:wrap; gap:.35rem;">
+              {% set s = b.status | lower %}
+              {% if s=='active' and b.token and not b.token_used %}
+              <button class="btn btn-success btn-sm" onclick="openCheckin('{{ b.booking_id }}','{{ b.room_id }}','{{ b.token }}')">✓ Check In</button>
+              {% endif %}
+              {% if s=='active' %}
+              <button class="btn btn-warning btn-sm" onclick="openCheckout('{{ b.booking_id }}','{{ b.room_id }}')">↩ Return</button>
+              <form method="POST" action="{{ url_for('booking.cancel_booking') }}" style="display:inline;" onsubmit="return confirm('Cancel this booking?')">
+                <input type="hidden" name="booking_id" value="{{ b.booking_id }}">
+                <input type="hidden" name="user_id" value="{{ session.user_id }}">
+                <button type="submit" class="btn btn-danger btn-sm">✕ Cancel</button>
+              </form>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="card" style="text-align:center; padding:3rem;">
+  <div style="font-size:2.5rem; margin-bottom:.75rem;">📭</div>
+  <p style="color:#aaa; margin-bottom:1rem;">No bookings yet.</p>
+  <a href="{{ url_for('booking.search_rooms') }}" class="btn btn-primary">Find a Classroom</a>
+</div>
+{% endif %}
+
+<div id="token-modal" class="modal">
+  <div class="modal-box">
+    <div class="card-title">One-Use Access Token</div>
+    <div class="token-box" id="modal-token"></div>
+    <div style="font-size:.75rem; color:#aaa; margin:.65rem 0;">Present this at the Room Pi. Used only ONCE.</div>
+    <div style="display:flex; gap:.6rem; margin-top:1rem; align-items:center;">
+      <button class="btn btn-secondary btn-sm" onclick="copyModalToken()">📋 Copy</button>
+      <button class="btn btn-secondary btn-sm" onclick="closeModal()">Close</button>
+      <span id="copy-ok" style="font-size:.78rem; color:#82e0aa; display:none; margin-left:.25rem;">Copied!</span>
+    </div>
+  </div>
+</div>
+
+<div id="checkin-modal" class="modal">
+  <div class="modal-box">
+    <div class="card-title">Check In to Room</div>
+    <p style="font-size:.875rem; color:#aaa; margin-bottom:1rem;">Token pre-filled. Confirm to check in.</p>
+    <form method="POST" action="{{ url_for('booking.checkin') }}">
+      <input type="hidden" name="room_id" id="ci-room-id">
+      <div class="form-group">
+        <label>Access Token</label>
+        <input type="text" name="token" id="ci-token" required style="font-family:monospace;">
+      </div>
+      <div style="display:flex; gap:.6rem; margin-top:.75rem;">
+        <button type="submit" class="btn btn-success">✓ Confirm Check-In</button>
+        <button type="button" class="btn btn-secondary" onclick="closeCheckin()">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="checkout-modal" class="modal">
+  <div class="modal-box">
+    <div class="card-title">Return Room</div>
+    <p style="font-size:.875rem; color:#aaa; margin-bottom:1rem;">Confirm you have finished using the room.</p>
+    <form method="POST" action="{{ url_for('booking.checkout') }}">
+      <input type="hidden" name="room_id" id="co-room-id">
+      <input type="hidden" name="user_id" value="{{ session.user_id }}">
+      <div style="display:flex; gap:.6rem;">
+        <button type="submit" class="btn btn-primary">↩ Confirm Return</button>
+        <button type="button" class="btn btn-secondary" onclick="closeCheckout()">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  function showToken(t){document.getElementById('modal-token').textContent=t;document.getElementById('token-modal').style.display='flex';}
+  function closeModal(){document.getElementById('token-modal').style.display='none';}
+  function copyModalToken(){navigator.clipboard.writeText(document.getElementById('modal-token').textContent).then(()=>{const m=document.getElementById('copy-ok');m.style.display='inline';setTimeout(()=>m.style.display='none',2000);});}
+  function openCheckin(b,r,t){document.getElementById('ci-room-id').value=r;document.getElementById('ci-token').value=t;document.getElementById('checkin-modal').style.display='flex';}
+  function closeCheckin(){document.getElementById('checkin-modal').style.display='none';}
+  function openCheckout(b,r){document.getElementById('co-room-id').value=r;document.getElementById('checkout-modal').style.display='flex';}
+  function closeCheckout(){document.getElementById('checkout-modal').style.display='none';}
+  ['token-modal','checkin-modal','checkout-modal'].forEach(id=>{document.getElementById(id).addEventListener('click',function(e){if(e.target===this)this.style.display='none';});});
+</script>
+{% endblock %}

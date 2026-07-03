@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Usage Reports - PIoT</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #1a1a2e; color: #eee; margin: 0; }
+        .navbar { background: #16213e; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; }
+        .navbar h1 { color: #e94560; margin: 0; font-size: 20px; }
+        .navbar a { color: #eee; text-decoration: none; margin-left: 20px; }
+        .btn-generate { background: #44aa44; color: white; padding: 8px 16px; border-radius: 5px; text-decoration: none; }
+        .container { padding: 30px; }
+        .reports-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+        .report-card { background: #16213e; border-radius: 10px; padding: 15px; text-align: center; }
+        .report-card img { width: 100%; border-radius: 5px; }
+        .report-card h3 { color: #e94560; }
+        .flash { padding: 10px; margin: 10px 0; border-radius: 5px; text-align: center; background: #44aa44; }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>Usage Reports</h1>
+        <div>
+            <a href="/generate_report" class="btn-generate">Generate New Reports</a>
+            <a href="/dashboard">Dashboard</a>
+            <a href="/logout">Logout</a>
+        </div>
+    </div>
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+        <div class="flash">{{ message }}</div>
+        {% endfor %}
+        {% endwith %}
+        {% if reports %}
+        <div class="reports-grid">
+            {% for report in reports %}
+            <div class="report-card">
+                <h3>{{ report.replace('_', ' ').replace('.png', '').title() }}</h3>
+                <img src="/reports/{{ report }}" alt="{{ report }}">
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p>No reports generated yet. Click "Generate New Reports" to create them.</p>
+        {% endif %}
+    </div>
+</body>
+</html>

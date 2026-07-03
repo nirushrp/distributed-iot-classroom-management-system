@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Report a Fault{% endblock %}
+{% block content %}
+<div style="max-width:520px; margin:0 auto;">
+  <div class="page-header"><div><h1>Report a Room Fault</h1><p>Master Pi will alert security staff via MQTT</p></div></div>
+  <div class="card">
+    <div class="card-title">⚠ Fault Report</div>
+    <form method="POST" action="{{ url_for('staff.report_fault') }}">
+      <div class="form-group">
+        <label>Room ID</label>
+        <input type="text" name="room_id" placeholder="e.g. A101" required>
+        <div style="font-size:.75rem; color:#aaa; margin-top:.3rem;">Enter alphanumeric Room ID e.g. A101</div>
+      </div>
+      <div style="display:flex; gap:.75rem; margin-top:.75rem;">
+        <button type="submit" class="btn btn-danger">Submit Fault Report</button>
+        <a href="{{ url_for('dashboard.dashboard') }}" class="btn btn-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+  <div class="card">
+    <div class="card-title">What happens next</div>
+    <p style="font-size:.85rem; color:#aaa; line-height:1.6;">
+      Master Pi receives your report → Room status set to <span style="color:#f1948a;">Fault</span> → MQTT alert sent to all security staff → Security staff Sense HAT flashes red → Admin reviews and makes decision
+    </p>
+  </div>
+</div>
+{% endblock %}

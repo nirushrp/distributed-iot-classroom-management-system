@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agent Pi — {% block title %}{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <nav>
+    <div class="nav-brand">🏫 PIoT Agent Pi</div>
+
+    {% if session.get('user_id') %}
+      <div class="nav-right">
+        <span class="nav-role">{{ session.get('role','user') | title }}</span>
+        <span class="nav-user">
+          Welcome, <span>{{ session.get('full_name','User') }}</span>
+        </span>
+        <a href="{{ url_for('auth.logout') }}" class="btn btn-danger btn-sm">
+          Logout
+        </a>
+      </div>
+    {% endif %}
+  </nav>
+
+  <div class="layout">
+    {% if session.get('user_id') %}
+      <div class="sidebar">
+
+        <div class="sidebar-section">Menu</div>
+
+        <a href="{{ url_for('dashboard.dashboard') }}"
+           class="{{ 'active' if request.endpoint=='dashboard.dashboard' }}">
+          📊 Dashboard
+        </a>
+
+        {% if session.get('role') in ['security','admin'] %}
+
+          <div class="sidebar-section">Security</div>
+
+          <a href="{{ url_for('staff.update_status') }}"
+             class="{{ 'active' if request.endpoint=='staff.update_status' }}">
+            🔧 Update Status
+          </a>
+
+          <a href="{{ url_for('staff.report_fault') }}"
+             class="{{ 'active' if request.endpoint=='staff.report_fault' }}">
+            ⚠️ Report Fault
+          </a>
+
+        {% else %}
+
+          <a href="{{ url_for('booking.search_rooms') }}"
+             class="{{ 'active' if request.endpoint=='booking.search_rooms' }}">
+            🔍 Find Room
+          </a>
+
+          <a href="{{ url_for('booking.my_bookings') }}"
+             class="{{ 'active' if request.endpoint=='booking.my_bookings' }}">
+            📋 My Bookings
+          </a>
+
+          <div class="sidebar-section">Actions</div>
+
+          <a href="{{ url_for('staff.report_fault') }}"
+             class="{{ 'active' if request.endpoint=='staff.report_fault' }}">
+            ⚠️ Report Fault
+          </a>
+
+        {% endif %}
+
+      </div>
+    {% endif %}
+
+    <div class="content">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for cat, msg in messages %}
+          <div class="alert alert-{{ cat }}">
+            {{ msg | replace('\n','<br>') | safe }}
+          </div>
+        {% endfor %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

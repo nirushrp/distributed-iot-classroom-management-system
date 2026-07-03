@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Request Access - PIoT Classroom</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #1a1a2e; color: #eee; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .form-box { background: #16213e; padding: 40px; border-radius: 10px; width: 400px; }
+        h2 { text-align: center; color: #e94560; }
+        p { text-align: center; color: #aaa; font-size: 14px; }
+        input, textarea { width: 100%; padding: 10px; margin: 8px 0; border: 1px solid #333; border-radius: 5px; background: #0f3460; color: #eee; box-sizing: border-box; }
+        textarea { height: 80px; resize: vertical; }
+        button { width: 100%; padding: 12px; background: #e94560; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; }
+        button:hover { background: #c81e45; }
+        a { color: #aaa; text-decoration: none; display: block; text-align: center; margin-top: 15px; }
+        a:hover { color: #e94560; }
+    </style>
+</head>
+<body>
+    <div class="form-box">
+        <h2>Request Portal Access</h2>
+        <p>Fill in your details and an admin will review your request.</p>
+        <form method="POST">
+            <input type="text" name="full_name" placeholder="Full Name" required>
+            <input type="email" name="email" placeholder="Email Address" required>
+            <input type="text" name="staff_id" placeholder="Student/Staff ID" required>
+            <input type="password" name="password" placeholder="Set Your Password" required>
+            <textarea name="reason" placeholder="Reason for access request..." required></textarea>
+            <button type="submit">Submit Request</button>
+        </form>
+        <a href="/login">Back to Login</a>
+    </div>
+</body>
+</html>

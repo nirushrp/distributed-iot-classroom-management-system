@@ -1,0 +1,27 @@
+# Environment and credentials
+.env
+.env.*
+!.env.example
+*_config.py
+
+# Virtual environments and Python cache
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+
+# Local runtime data and generated files
+*.db
+*.sqlite
+*.sqlite3
+*.log
+reports/
+static/qrcodes/*.png
+
+# Editor / OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

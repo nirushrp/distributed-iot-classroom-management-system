@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Booking Confirmed{% endblock %}
+{% block content %}
+<div style="max-width:560px; margin:2rem auto; text-align:center;">
+  <div style="font-size:3.5rem; margin-bottom:.75rem;">✅</div>
+  <h1 style="font-size:1.75rem; margin-bottom:.35rem; color:#e94560;">Booking Confirmed!</h1>
+  <p style="color:#aaa; margin-bottom:2rem;">Save your access token — you need it to check in.</p>
+  <div class="card" style="text-align:left;">
+    <div class="card-title">Booking Details</div>
+    <table style="margin-bottom:1.5rem;">
+      <tr><td style="color:#aaa; width:120px; border:none; padding:.4rem 0;">Room</td><td style="font-weight:700; color:#e94560; border:none; padding:.4rem 0;">{{ room_name }}</td></tr>
+      <tr><td style="color:#aaa; border:none; padding:.4rem 0;">Date</td><td style="border:none; padding:.4rem 0;">{{ date }}</td></tr>
+      <tr><td style="color:#aaa; border:none; padding:.4rem 0;">Time</td><td style="border:none; padding:.4rem 0;">{{ start_time }} – {{ end_time }}</td></tr>
+    </table>
+    <div style="background:rgba(233,69,96,0.1); border:1px solid rgba(233,69,96,0.4); border-radius:6px; padding:1rem 1.25rem; margin-bottom:1rem;">
+      <div style="font-size:.7rem; letter-spacing:.1em; text-transform:uppercase; color:#e94560; margin-bottom:.5rem;">⚠ One-Use Token — Save This Now!</div>
+      <div class="token-box" id="token-val">{{ booking_token }}</div>
+      {% if qr_url %}
+<div style="text-align:center; margin-top:1rem;">
+  <div style="font-size:.75rem; color:#aaa; margin-bottom:.5rem;">
+    Scan this QR at the Room Pi
+  </div>
+  <img src="{{ qr_url }}"
+       alt="Booking QR Code"
+       style="width:180px; height:180px; background:white; padding:.5rem; border-radius:8px;">
+</div>
+{% endif %}
+      <div style="font-size:.75rem; color:#aaa; margin-top:.5rem;">This token can only be used ONCE.</div>
+    </div>
+    <button class="btn btn-secondary btn-sm" onclick="copyToken()">📋 Copy Token</button>
+    <span id="copy-ok" style="font-size:.78rem; color:#82e0aa; margin-left:.5rem; display:none;">Copied!</span>
+  </div>
+  <div style="display:flex; gap:.75rem; justify-content:center; margin-top:1.25rem;">
+    <a href="{{ url_for('booking.my_bookings') }}" class="btn btn-primary">View My Bookings</a>
+    <a href="{{ url_for('booking.search_rooms') }}" class="btn btn-secondary">Book Another</a>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  function copyToken() {
+    navigator.clipboard.writeText(document.getElementById('token-val').textContent.trim()).then(() => {
+      const m = document.getElementById('copy-ok');
+      m.style.display = 'inline';
+      setTimeout(() => m.style.display = 'none', 2500);
+    });
+  }
+</script>
+{% endblock %}

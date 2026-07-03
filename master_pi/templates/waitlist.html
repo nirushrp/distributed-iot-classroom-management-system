@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Waitlist - PIoT</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #1a1a2e; color: #eee; margin: 0; }
+        .navbar { background: #16213e; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; }
+        .navbar h1 { color: #e94560; margin: 0; font-size: 20px; }
+        .navbar a { color: #eee; text-decoration: none; margin-left: 20px; }
+        .container { padding: 30px; }
+        table { width: 100%; border-collapse: collapse; background: #16213e; border-radius: 10px; overflow: hidden; }
+        th { background: #0f3460; padding: 12px; text-align: left; }
+        td { padding: 12px; border-bottom: 1px solid #333; }
+        .waiting { color: #ffaa00; }
+        .offered { color: #44aa44; }
+        .expired { color: #e94560; }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>Smart Waitlist Queue</h1>
+        <div><a href="/dashboard">Dashboard</a><a href="/bookings">Bookings</a><a href="/logout">Logout</a></div>
+    </div>
+    <div class="container">
+        {% if waitlist %}
+        <table>
+            <tr><th>Position</th><th>Student</th><th>Room</th><th>Requested Time</th><th>Status</th><th>Submitted</th></tr>
+            {% for w in waitlist %}
+            <tr>
+                <td>{{ w.position }}</td>
+                <td>{{ w.full_name }}</td>
+                <td>{{ w.room_name }}</td>
+                <td>{{ w.start_time }} - {{ w.end_time }}</td>
+                <td class="{{ w.status }}">{{ w.status }}</td>
+                <td>{{ w.created_at }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+        {% else %}
+        <p>No waitlist entries. Students join the waitlist when a room is fully booked.</p>
+        {% endif %}
+    </div>
+</body>
+</html>

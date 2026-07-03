@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Bookings - PIoT</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #1a1a2e; color: #eee; margin: 0; }
+        .navbar { background: #16213e; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; }
+        .navbar h1 { color: #e94560; margin: 0; font-size: 20px; }
+        .navbar a { color: #eee; text-decoration: none; margin-left: 20px; }
+        .container { padding: 30px; }
+        table { width: 100%; border-collapse: collapse; background: #16213e; border-radius: 10px; overflow: hidden; }
+        th { background: #0f3460; padding: 12px; text-align: left; }
+        td { padding: 12px; border-bottom: 1px solid #333; }
+        .qr-img { width: 80px; height: 80px; border-radius: 5px; cursor: pointer; }
+        .btn-danger { background: #e94560; color: white; padding: 6px 12px; border: none; border-radius: 4px; text-decoration: none; cursor: pointer; }
+        .flash { padding: 10px; margin: 10px 0; border-radius: 5px; text-align: center; background: #44aa44; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); justify-content: center; align-items: center; z-index: 999; }
+        .modal img { max-width: 300px; border-radius: 10px; }
+        .modal.active { display: flex; }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>Booking Logs</h1>
+        <div><a href="/dashboard">Dashboard</a><a href="/logout">Logout</a></div>
+    </div>
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+        <div class="flash">{{ message }}</div>
+        {% endfor %}
+        {% endwith %}
+        <table>
+            <tr><th>ID</th><th>User</th><th>Room</th><th>Start</th><th>End</th><th>Status</th><th>Token Used</th><th>QR Code</th><th>Actions</th></tr>
+            {% for b in bookings %}
+            <tr>
+                <td>{{ b.booking_id }}</td>
+                <td>{{ b.full_name }}</td>
+                <td>{{ b.room_name }}</td>
+                <td>{{ b.start_time }}</td>
+                <td>{{ b.end_time }}</td>
+                <td>{{ b.status }}</td>
+                <td>{{ 'Yes' if b.token_used else 'No' }}</td>
+                <td>
+                    {% if b.status == 'active' and not b.token_used %}
+                    <img class="qr-img" src="/qrcode/qr_booking_{{ b.booking_id }}.png" alt="QR" onclick="showQR(this.src)" onerror="this.alt='No QR'">
+                    {% else %}
+                    -
+                    {% endif %}
+                </td>
+                <td>
+                    {% if b.status == 'active' %}
+                    <a href="/bookings/cancel/{{ b.booking_id }}" class="btn-danger" onclick="return confirm('Cancel this booking?')">Cancel</a>
+                    {% else %}
+                    -
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+    <div class="modal" id="qrModal" onclick="this.classList.remove('active')">
+        <img id="qrBig" src="">
+    </div>
+    <script>
+        function showQR(src) {
+            document.getElementById('qrBig').src = src;
+            document.getElementById('qrModal').classList.add('active');
+        }
+    </script>
+</body>
+</html>

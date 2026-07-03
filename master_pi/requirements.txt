@@ -1,0 +1,8 @@
+Flask
+mysql-connector-python
+paho-mqtt
+requests
+qrcode
+Pillow
+matplotlib
+pytest

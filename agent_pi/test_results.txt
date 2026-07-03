@@ -1,0 +1,488 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.0.3, pluggy-1.6.0 -- /home/vishnupi/group-assignment-group-24/agent_pi/venv/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/vishnupi/group-assignment-group-24/agent_pi
+plugins: cov-7.1.0
+collecting ... collected 95 items
+
+tests/test_auth_service.py::TestCreateToken::test_creates_valid_token PASSED [  1%]
+tests/test_auth_service.py::TestCreateToken::test_payload_has_email PASSED [  2%]
+tests/test_auth_service.py::TestCreateToken::test_payload_has_role PASSED [  3%]
+tests/test_auth_service.py::TestCreateToken::test_extra_claims PASSED    [  4%]
+tests/test_auth_service.py::TestTokenValidation::test_valid_returns_true PASSED [  5%]
+tests/test_auth_service.py::TestTokenValidation::test_tampered_returns_false PASSED [  6%]
+tests/test_auth_service.py::TestTokenValidation::test_empty_returns_false PASSED [  7%]
+tests/test_auth_service.py::TestTokenValidation::test_garbage_returns_false PASSED [  8%]
+tests/test_auth_service.py::TestTokenValidation::test_expired_returns_false PASSED [  9%]
+tests/test_auth_service.py::TestGetTokenPayload::test_returns_dict PASSED [ 10%]
+tests/test_auth_service.py::TestGetTokenPayload::test_invalid_returns_none PASSED [ 11%]
+tests/test_auth_service.py::TestGetTokenPayload::test_username_in_payload PASSED [ 12%]
+tests/test_booking_routes.py::test_booking_request_format PASSED         [ 13%]
+tests/test_booking_routes.py::test_cancel_booking_request_format PASSED  [ 14%]
+tests/test_booking_service.py::TestFaultReport::test_success FAILED      [ 15%]
+tests/test_booking_service.py::TestFaultReport::test_empty_room_id FAILED [ 16%]
+tests/test_booking_service.py::TestFaultReport::test_short_description FAILED [ 17%]
+tests/test_booking_service.py::TestFaultReport::test_expired_session FAILED [ 18%]
+tests/test_booking_service.py::TestFaultReport::test_socket_error_handled FAILED [ 20%]
+tests/test_booking_service.py::TestUpdateRoomStatus::test_security_can_update FAILED [ 21%]
+tests/test_booking_service.py::TestUpdateRoomStatus::test_user_cannot_update FAILED [ 22%]
+tests/test_booking_service.py::TestUpdateRoomStatus::test_invalid_status_rejected FAILED [ 23%]
+tests/test_booking_service.py::TestUpdateRoomStatus::test_all_valid_statuses[Available] FAILED [ 24%]
+tests/test_booking_service.py::TestUpdateRoomStatus::test_all_valid_statuses[In Use] FAILED [ 25%]
+tests/test_booking_service.py::TestUpdateRoomStatus::test_all_valid_statuses[Maintenance] FAILED [ 26%]
+tests/test_booking_service.py::TestUpdateRoomStatus::test_all_valid_statuses[Fault] FAILED [ 27%]
+tests/test_mqtt_handlers.py::TestNotificationHandler::test_stored PASSED [ 28%]
+tests/test_mqtt_handlers.py::TestNotificationHandler::test_payload_preserved PASSED [ 29%]
+tests/test_mqtt_handlers.py::TestNotificationHandler::test_max_50 PASSED [ 30%]
+tests/test_mqtt_handlers.py::TestNotificationHandler::test_invalid_json_stored_as_raw PASSED [ 31%]
+tests/test_mqtt_handlers.py::TestAlertHandler::test_stored PASSED        [ 32%]
+tests/test_mqtt_handlers.py::TestFaultHandler::test_stored PASSED        [ 33%]
+tests/test_mqtt_handlers.py::TestFaultHandler::test_sense_hat_called_for_security PASSED [ 34%]
+tests/test_mqtt_handlers.py::TestFaultHandler::test_sense_hat_not_called_for_user FAILED [ 35%]
+tests/test_mqtt_handlers.py::TestFaultHandler::test_set_role PASSED      [ 36%]
+tests/test_room_service.py::TestFaultReport::test_success FAILED         [ 37%]
+tests/test_room_service.py::TestFaultReport::test_empty_room_id FAILED   [ 38%]
+tests/test_room_service.py::TestFaultReport::test_short_description FAILED [ 40%]
+tests/test_room_service.py::TestFaultReport::test_expired_session FAILED [ 41%]
+tests/test_room_service.py::TestFaultReport::test_socket_error_handled FAILED [ 42%]
+tests/test_room_service.py::TestUpdateRoomStatus::test_security_can_update FAILED [ 43%]
+tests/test_room_service.py::TestUpdateRoomStatus::test_user_cannot_update FAILED [ 44%]
+tests/test_room_service.py::TestUpdateRoomStatus::test_invalid_status_rejected FAILED [ 45%]
+tests/test_room_service.py::TestUpdateRoomStatus::test_all_valid_statuses[Available] FAILED [ 46%]
+tests/test_room_service.py::TestUpdateRoomStatus::test_all_valid_statuses[In Use] FAILED [ 47%]
+tests/test_room_service.py::TestUpdateRoomStatus::test_all_valid_statuses[Maintenance] FAILED [ 48%]
+tests/test_room_service.py::TestUpdateRoomStatus::test_all_valid_statuses[Fault] FAILED [ 49%]
+tests/test_security_dashboard.py::test_status_update_request PASSED      [ 50%]
+tests/test_security_dashboard.py::test_valid_room_status PASSED          [ 51%]
+tests/test_security_dashboard.py::test_invalid_room_status PASSED        [ 52%]
+tests/test_token_utils.py::TestCreateToken::test_creates_valid_token PASSED [ 53%]
+tests/test_token_utils.py::TestCreateToken::test_payload_has_email PASSED [ 54%]
+tests/test_token_utils.py::TestCreateToken::test_payload_has_role PASSED [ 55%]
+tests/test_token_utils.py::TestCreateToken::test_extra_claims PASSED     [ 56%]
+tests/test_token_utils.py::TestTokenValidation::test_valid_returns_true PASSED [ 57%]
+tests/test_token_utils.py::TestTokenValidation::test_tampered_returns_false PASSED [ 58%]
+tests/test_token_utils.py::TestTokenValidation::test_empty_returns_false PASSED [ 60%]
+tests/test_token_utils.py::TestTokenValidation::test_garbage_returns_false PASSED [ 61%]
+tests/test_token_utils.py::TestTokenValidation::test_expired_returns_false PASSED [ 62%]
+tests/test_token_utils.py::TestGetTokenPayload::test_returns_dict PASSED [ 63%]
+tests/test_token_utils.py::TestGetTokenPayload::test_invalid_returns_none PASSED [ 64%]
+tests/test_token_utils.py::TestGetTokenPayload::test_username_in_payload PASSED [ 65%]
+tests/test_user_validation.py::test_valid_email PASSED                   [ 66%]
+tests/test_user_validation.py::test_invalid_email PASSED                 [ 67%]
+tests/test_user_validation.py::test_valid_password PASSED                [ 68%]
+tests/test_user_validation.py::test_short_password PASSED                [ 69%]
+tests/test_user_validation.py::test_registration_form_valid PASSED       [ 70%]
+tests/test_user_validation.py::test_registration_form_invalid_email PASSED [ 71%]
+tests/test_user_validation.py::test_registration_form_invalid_password PASSED [ 72%]
+tests/test_user_validation.py::test_login_form_valid PASSED              [ 73%]
+tests/test_user_validation.py::test_login_form_invalid PASSED            [ 74%]
+tests/test_validators.py::TestNameValidation::test_valid_passes PASSED   [ 75%]
+tests/test_validators.py::TestNameValidation::test_empty_fails PASSED    [ 76%]
+tests/test_validators.py::TestNameValidation::test_single_char_fails PASSED [ 77%]
+tests/test_validators.py::TestEmailValidation::test_valid_passes PASSED  [ 78%]
+tests/test_validators.py::TestEmailValidation::test_no_at_fails PASSED   [ 80%]
+tests/test_validators.py::TestEmailValidation::test_empty_fails PASSED   [ 81%]
+tests/test_validators.py::TestPasswordValidation::test_valid_passes PASSED [ 82%]
+tests/test_validators.py::TestPasswordValidation::test_too_short_fails PASSED [ 83%]
+tests/test_validators.py::TestPasswordValidation::test_no_digit_fails PASSED [ 84%]
+tests/test_validators.py::TestStudentIDValidation::test_valid_passes PASSED [ 85%]
+tests/test_validators.py::TestStudentIDValidation::test_too_short_fails PASSED [ 86%]
+tests/test_validators.py::TestStudentIDValidation::test_special_chars_fail PASSED [ 87%]
+tests/test_validators.py::TestRegistrationValidation::test_all_valid PASSED [ 88%]
+tests/test_validators.py::TestRegistrationValidation::test_stops_at_first_error PASSED [ 89%]
+tests/test_validators.py::TestBookingValidation::test_future_date_passes PASSED [ 90%]
+tests/test_validators.py::TestBookingValidation::test_past_date_fails PASSED [ 91%]
+tests/test_validators.py::TestBookingValidation::test_valid_slot_passes PASSED [ 92%]
+tests/test_validators.py::TestBookingValidation::test_end_before_start_fails PASSED [ 93%]
+tests/test_validators.py::TestBookingValidation::test_too_short_fails PASSED [ 94%]
+tests/test_validators.py::TestBookingValidation::test_30_min_passes PASSED [ 95%]
+tests/test_validators.py::TestMiscValidation::test_valid_room_id PASSED  [ 96%]
+tests/test_validators.py::TestMiscValidation::test_empty_room_id PASSED  [ 97%]
+tests/test_validators.py::TestMiscValidation::test_valid_fault_desc PASSED [ 98%]
+tests/test_validators.py::TestMiscValidation::test_short_fault_desc PASSED [100%]
+
+=================================== FAILURES ===================================
+_________________________ TestFaultReport.test_success _________________________
+
+self = <tests.test_booking_service.TestFaultReport object at 0x7f83582710>
+mock = <MagicMock name='report_fault' id='547660868848'>
+user_token = 'valid.user.token'
+
+    @patch("services.room_service.sc.report_fault")
+    def test_success(self, mock, user_token):
+        mock.return_value = {"status": "ok"}
+>       assert room_service.report_fault(user_token, "B203", "Projector broken")["success"] is True
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: report_fault() takes 2 positional arguments but 3 were given
+
+tests/test_booking_service.py:13: TypeError
+______________________ TestFaultReport.test_empty_room_id ______________________
+
+self = <tests.test_booking_service.TestFaultReport object at 0x7f83337ed0>
+user_token = 'valid.user.token'
+
+>   def test_empty_room_id(self, user_token):     assert room_service.report_fault(user_token, "", "Something broke")["success"] is False
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: report_fault() takes 2 positional arguments but 3 were given
+
+tests/test_booking_service.py:15: TypeError
+____________________ TestFaultReport.test_short_description ____________________
+
+self = <tests.test_booking_service.TestFaultReport object at 0x7f83ac2b10>
+user_token = 'valid.user.token'
+
+>   def test_short_description(self, user_token): assert room_service.report_fault(user_token, "B203", "bad")["success"] is False
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: report_fault() takes 2 positional arguments but 3 were given
+
+tests/test_booking_service.py:16: TypeError
+_____________________ TestFaultReport.test_expired_session _____________________
+
+self = <tests.test_booking_service.TestFaultReport object at 0x7f831d8510>
+
+>   def test_expired_session(self):               assert room_service.report_fault("bad.token", "B203", "Something broke")["success"] is False
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: report_fault() takes 2 positional arguments but 3 were given
+
+tests/test_booking_service.py:17: TypeError
+__________________ TestFaultReport.test_socket_error_handled ___________________
+
+self = <tests.test_booking_service.TestFaultReport object at 0x7f831f8b90>
+mock = <MagicMock name='report_fault' id='547660868512'>
+user_token = 'valid.user.token'
+
+    @patch("services.room_service.sc.report_fault")
+    def test_socket_error_handled(self, mock, user_token):
+        mock.side_effect = SocketError("Refused")
+>       result = room_service.report_fault(user_token, "B203", "AC broken")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: report_fault() takes 2 positional arguments but 3 were given
+
+tests/test_booking_service.py:22: TypeError
+________________ TestUpdateRoomStatus.test_security_can_update _________________
+
+self = <tests.test_booking_service.TestUpdateRoomStatus object at 0x7f83337c50>
+mock = <MagicMock name='update_room_status' id='547660869520'>
+security_token = 'valid.security.token'
+
+    @patch("services.room_service.sc.update_room_status")
+    def test_security_can_update(self, mock, security_token):
+        mock.return_value = {"status": "ok"}
+>       assert room_service.update_room_status(security_token, "B203", "Maintenance")["success"] is True
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: update_room_status() missing 1 required positional argument: 'new_status'
+
+tests/test_booking_service.py:31: TypeError
+_________________ TestUpdateRoomStatus.test_user_cannot_update _________________
+
+self = <tests.test_booking_service.TestUpdateRoomStatus object at 0x7f83210050>
+user_token = 'valid.user.token'
+
+    def test_user_cannot_update(self, user_token):
+>       assert room_service.update_room_status(user_token, "B203", "Maintenance")["success"] is False
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: update_room_status() missing 1 required positional argument: 'new_status'
+
+tests/test_booking_service.py:34: TypeError
+______________ TestUpdateRoomStatus.test_invalid_status_rejected _______________
+
+self = <tests.test_booking_service.TestUpdateRoomStatus object at 0x7f831d8640>
+security_token = 'valid.security.token'
+
+    def test_invalid_status_rejected(self, security_token):
+>       assert room_service.update_room_status(security_token, "B203", "BROKEN")["success"] is False
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: update_room_status() missing 1 required positional argument: 'new_status'
+
+tests/test_booking_service.py:37: TypeError
+___________ TestUpdateRoomStatus.test_all_valid_statuses[Available] ____________
+
+self = <tests.test_booking_service.TestUpdateRoomStatus object at 0x7f831d89d0>
+mock = <MagicMock name='update_room_status' id='547660868848'>
+status = 'Available', security_token = 'valid.security.token'
+
+    @pytest.mark.parametrize("status", ["Available", "In Use", "Maintenance", "Fault"])
+    @patch("services.room_service.sc.update_room_status")
+    def test_all_valid_statuses(self, mock, status, security_token):
+        mock.return_value = {"status": "ok"}
+>       assert room_service.update_room_status(security_token, "B203", status)["success"] is True
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: update_room_status() missing 1 required positional argument: 'new_status'
+
+tests/test_booking_service.py:43: TypeError
+_____________ TestUpdateRoomStatus.test_all_valid_statuses[In Use] _____________
+
+self = <tests.test_booking_service.TestUpdateRoomStatus object at 0x7f831f97f0>
+mock = <MagicMock name='update_room_status' id='547660869184'>
+status = 'In Use', security_token = 'valid.security.token'
+
+    @pytest.mark.parametrize("status", ["Available", "In Use", "Maintenance", "Fault"])
+    @patch("services.room_service.sc.update_room_status")
+    def test_all_valid_statuses(self, mock, status, security_token):
+        mock.return_value = {"status": "ok"}
+>       assert room_service.update_room_status(security_token, "B203", status)["success"] is True
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: update_room_status() missing 1 required positional argument: 'new_status'
+
+tests/test_booking_service.py:43: TypeError
+__________ TestUpdateRoomStatus.test_all_valid_statuses[Maintenance] ___________
+
+self = <tests.test_booking_service.TestUpdateRoomStatus object at 0x7f83382690>
+mock = <MagicMock name='update_room_status' id='547660869856'>
+status = 'Maintenance', security_token = 'valid.security.token'
+
+    @pytest.mark.parametrize("status", ["Available", "In Use", "Maintenance", "Fault"])
+    @patch("services.room_service.sc.update_room_status")
+    def test_all_valid_statuses(self, mock, status, security_token):
+        mock.return_value = {"status": "ok"}
+>       assert room_service.update_room_status(security_token, "B203", status)["success"] is True
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: update_room_status() missing 1 required positional argument: 'new_status'
+
+tests/test_booking_service.py:43: TypeError
+_____________ TestUpdateRoomStatus.test_all_valid_statuses[Fault] ______________
+
+self = <tests.test_booking_service.TestUpdateRoomStatus object at 0x7f833827a0>
+mock = <MagicMock name='update_room_status' id='547660871872'>, status = 'Fault'
+security_token = 'valid.security.token'
+
+    @pytest.mark.parametrize("status", ["Available", "In Use", "Maintenance", "Fault"])
+    @patch("services.room_service.sc.update_room_status")
+    def test_all_valid_statuses(self, mock, status, security_token):
+        mock.return_value = {"status": "ok"}
+>       assert room_service.update_room_status(security_token, "B203", status)["success"] is True
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: update_room_status() missing 1 required positional argument: 'new_status'
+
+tests/test_booking_service.py:43: TypeError
+_____________ TestFaultHandler.test_sense_hat_not_called_for_user ______________
+
+self = <tests.test_mqtt_handlers.TestFaultHandler object at 0x7f831d8fc0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f831dbe10>
+
+    def test_sense_hat_not_called_for_user(self, monkeypatch):
+        called = []
+        monkeypatch.setattr(self.h, "_trigger_sense_hat", lambda r: called.append(r))
+        self.h._current_role = "user"
+        self.h.handle_fault(_msg("security/fault", {"room_id": "B203", "description": "Fault"}))
+>       assert called == []
+E       AssertionError: assert ['B203'] == []
+E         
+E         Left contains one more item: 'B203'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'B203',
+E         + ]
+
+tests/test_mqtt_handlers.py:68: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  mqtt_handlers.fault_handler:fault_handler.py:33 [FAULT] topic=security/fault payload={"room_id": "B203", "description": "Fault"}
+WARNING  mqtt_handlers.fault_handler:fault_handler.py:52 [FAULT] Room B203 reported as faulty.
+_________________________ TestFaultReport.test_success _________________________
+
+self = <tests.test_room_service.TestFaultReport object at 0x7f83210b90>
+mock = <MagicMock name='report_fault' id='547660869520'>
+user_token = 'valid.user.token'
+
+    @patch("services.room_service.sc.report_fault")
+    def test_success(self, mock, user_token):
+        mock.return_value = {"status": "ok"}
+>       assert room_service.report_fault(user_token, "B203", "Projector broken")["success"] is True
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: report_fault() takes 2 positional arguments but 3 were given
+
+tests/test_room_service.py:13: TypeError
+______________________ TestFaultReport.test_empty_room_id ______________________
+
+self = <tests.test_room_service.TestFaultReport object at 0x7f83210cd0>
+user_token = 'valid.user.token'
+
+>   def test_empty_room_id(self, user_token):     assert room_service.report_fault(user_token, "", "Something broke")["success"] is False
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: report_fault() takes 2 positional arguments but 3 were given
+
+tests/test_room_service.py:15: TypeError
+____________________ TestFaultReport.test_short_description ____________________
+
+self = <tests.test_room_service.TestFaultReport object at 0x7f831d9220>
+user_token = 'valid.user.token'
+
+>   def test_short_description(self, user_token): assert room_service.report_fault(user_token, "B203", "bad")["success"] is False
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: report_fault() takes 2 positional arguments but 3 were given
+
+tests/test_room_service.py:16: TypeError
+_____________________ TestFaultReport.test_expired_session _____________________
+
+self = <tests.test_room_service.TestFaultReport object at 0x7f831d96e0>
+
+>   def test_expired_session(self):               assert room_service.report_fault("bad.token", "B203", "Something broke")["success"] is False
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: report_fault() takes 2 positional arguments but 3 were given
+
+tests/test_room_service.py:17: TypeError
+__________________ TestFaultReport.test_socket_error_handled ___________________
+
+self = <tests.test_room_service.TestFaultReport object at 0x7f83224950>
+mock = <MagicMock name='report_fault' id='547660868848'>
+user_token = 'valid.user.token'
+
+    @patch("services.room_service.sc.report_fault")
+    def test_socket_error_handled(self, mock, user_token):
+        mock.side_effect = SocketError("Refused")
+>       result = room_service.report_fault(user_token, "B203", "AC broken")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: report_fault() takes 2 positional arguments but 3 were given
+
+tests/test_room_service.py:22: TypeError
+________________ TestUpdateRoomStatus.test_security_can_update _________________
+
+self = <tests.test_room_service.TestUpdateRoomStatus object at 0x7f83210e10>
+mock = <MagicMock name='update_room_status' id='547660869184'>
+security_token = 'valid.security.token'
+
+    @patch("services.room_service.sc.update_room_status")
+    def test_security_can_update(self, mock, security_token):
+        mock.return_value = {"status": "ok"}
+>       assert room_service.update_room_status(security_token, "B203", "Maintenance")["success"] is True
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: update_room_status() missing 1 required positional argument: 'new_status'
+
+tests/test_room_service.py:31: TypeError
+_________________ TestUpdateRoomStatus.test_user_cannot_update _________________
+
+self = <tests.test_room_service.TestUpdateRoomStatus object at 0x7f83210f50>
+user_token = 'valid.user.token'
+
+    def test_user_cannot_update(self, user_token):
+>       assert room_service.update_room_status(user_token, "B203", "Maintenance")["success"] is False
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: update_room_status() missing 1 required positional argument: 'new_status'
+
+tests/test_room_service.py:34: TypeError
+______________ TestUpdateRoomStatus.test_invalid_status_rejected _______________
+
+self = <tests.test_room_service.TestUpdateRoomStatus object at 0x7f831d9480>
+security_token = 'valid.security.token'
+
+    def test_invalid_status_rejected(self, security_token):
+>       assert room_service.update_room_status(security_token, "B203", "BROKEN")["success"] is False
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: update_room_status() missing 1 required positional argument: 'new_status'
+
+tests/test_room_service.py:37: TypeError
+___________ TestUpdateRoomStatus.test_all_valid_statuses[Available] ____________
+
+self = <tests.test_room_service.TestUpdateRoomStatus object at 0x7f831d95b0>
+mock = <MagicMock name='update_room_status' id='547660869856'>
+status = 'Available', security_token = 'valid.security.token'
+
+    @pytest.mark.parametrize("status", ["Available", "In Use", "Maintenance", "Fault"])
+    @patch("services.room_service.sc.update_room_status")
+    def test_all_valid_statuses(self, mock, status, security_token):
+        mock.return_value = {"status": "ok"}
+>       assert room_service.update_room_status(security_token, "B203", status)["success"] is True
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: update_room_status() missing 1 required positional argument: 'new_status'
+
+tests/test_room_service.py:43: TypeError
+_____________ TestUpdateRoomStatus.test_all_valid_statuses[In Use] _____________
+
+self = <tests.test_room_service.TestUpdateRoomStatus object at 0x7f831fb410>
+mock = <MagicMock name='update_room_status' id='547660869184'>
+status = 'In Use', security_token = 'valid.security.token'
+
+    @pytest.mark.parametrize("status", ["Available", "In Use", "Maintenance", "Fault"])
+    @patch("services.room_service.sc.update_room_status")
+    def test_all_valid_statuses(self, mock, status, security_token):
+        mock.return_value = {"status": "ok"}
+>       assert room_service.update_room_status(security_token, "B203", status)["success"] is True
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: update_room_status() missing 1 required positional argument: 'new_status'
+
+tests/test_room_service.py:43: TypeError
+__________ TestUpdateRoomStatus.test_all_valid_statuses[Maintenance] ___________
+
+self = <tests.test_room_service.TestUpdateRoomStatus object at 0x7f83382cf0>
+mock = <MagicMock name='update_room_status' id='547660868848'>
+status = 'Maintenance', security_token = 'valid.security.token'
+
+    @pytest.mark.parametrize("status", ["Available", "In Use", "Maintenance", "Fault"])
+    @patch("services.room_service.sc.update_room_status")
+    def test_all_valid_statuses(self, mock, status, security_token):
+        mock.return_value = {"status": "ok"}
+>       assert room_service.update_room_status(security_token, "B203", status)["success"] is True
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: update_room_status() missing 1 required positional argument: 'new_status'
+
+tests/test_room_service.py:43: TypeError
+_____________ TestUpdateRoomStatus.test_all_valid_statuses[Fault] ______________
+
+self = <tests.test_room_service.TestUpdateRoomStatus object at 0x7f83382e00>
+mock = <MagicMock name='update_room_status' id='547660869520'>, status = 'Fault'
+security_token = 'valid.security.token'
+
+    @pytest.mark.parametrize("status", ["Available", "In Use", "Maintenance", "Fault"])
+    @patch("services.room_service.sc.update_room_status")
+    def test_all_valid_statuses(self, mock, status, security_token):
+        mock.return_value = {"status": "ok"}
+>       assert room_service.update_room_status(security_token, "B203", status)["success"] is True
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: update_room_status() missing 1 required positional argument: 'new_status'
+
+tests/test_room_service.py:43: TypeError
+=============================== warnings summary ===============================
+tests/test_auth_service.py: 9 warnings
+tests/test_token_utils.py: 9 warnings
+  /home/vishnupi/group-assignment-group-24/agent_pi/venv/lib/python3.13/site-packages/jwt/api_jwt.py:147: InsecureKeyLengthWarning: The HMAC key is 26 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+    return self._jws.encode(
+
+tests/test_auth_service.py: 8 warnings
+tests/test_token_utils.py: 8 warnings
+  /home/vishnupi/group-assignment-group-24/agent_pi/venv/lib/python3.13/site-packages/jwt/api_jwt.py:368: InsecureKeyLengthWarning: The HMAC key is 26 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+    decoded = self.decode_complete(
+
+tests/test_mqtt_handlers.py: 63 warnings
+  /home/vishnupi/group-assignment-group-24/agent_pi/mqtt_handlers/notification_handler.py:31: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "received_at": datetime.utcnow().isoformat() + "Z",
+
+tests/test_mqtt_handlers.py::TestAlertHandler::test_stored
+  /home/vishnupi/group-assignment-group-24/agent_pi/mqtt_handlers/alert_handler.py:33: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "received_at": datetime.utcnow().isoformat() + "Z",
+
+tests/test_mqtt_handlers.py::TestFaultHandler::test_stored
+tests/test_mqtt_handlers.py::TestFaultHandler::test_sense_hat_called_for_security
+tests/test_mqtt_handlers.py::TestFaultHandler::test_sense_hat_not_called_for_user
+  /home/vishnupi/group-assignment-group-24/agent_pi/mqtt_handlers/fault_handler.py:43: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "received_at": datetime.utcnow().isoformat() + "Z",
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_booking_service.py::TestFaultReport::test_success - TypeErr...
+FAILED tests/test_booking_service.py::TestFaultReport::test_empty_room_id - T...
+FAILED tests/test_booking_service.py::TestFaultReport::test_short_description
+FAILED tests/test_booking_service.py::TestFaultReport::test_expired_session
+FAILED tests/test_booking_service.py::TestFaultReport::test_socket_error_handled
+FAILED tests/test_booking_service.py::TestUpdateRoomStatus::test_security_can_update
+FAILED tests/test_booking_service.py::TestUpdateRoomStatus::test_user_cannot_update
+FAILED tests/test_booking_service.py::TestUpdateRoomStatus::test_invalid_status_rejected
+FAILED tests/test_booking_service.py::TestUpdateRoomStatus::test_all_valid_statuses[Available]
+FAILED tests/test_booking_service.py::TestUpdateRoomStatus::test_all_valid_statuses[In Use]
+FAILED tests/test_booking_service.py::TestUpdateRoomStatus::test_all_valid_statuses[Maintenance]
+FAILED tests/test_booking_service.py::TestUpdateRoomStatus::test_all_valid_statuses[Fault]
+FAILED tests/test_mqtt_handlers.py::TestFaultHandler::test_sense_hat_not_called_for_user
+FAILED tests/test_room_service.py::TestFaultReport::test_success - TypeError:...
+FAILED tests/test_room_service.py::TestFaultReport::test_empty_room_id - Type...
+FAILED tests/test_room_service.py::TestFaultReport::test_short_description - ...
+FAILED tests/test_room_service.py::TestFaultReport::test_expired_session - Ty...
+FAILED tests/test_room_service.py::TestFaultReport::test_socket_error_handled
+FAILED tests/test_room_service.py::TestUpdateRoomStatus::test_security_can_update
+FAILED tests/test_room_service.py::TestUpdateRoomStatus::test_user_cannot_update
+FAILED tests/test_room_service.py::TestUpdateRoomStatus::test_invalid_status_rejected
+FAILED tests/test_room_service.py::TestUpdateRoomStatus::test_all_valid_statuses[Available]
+FAILED tests/test_room_service.py::TestUpdateRoomStatus::test_all_valid_statuses[In Use]
+FAILED tests/test_room_service.py::TestUpdateRoomStatus::test_all_valid_statuses[Maintenance]
+FAILED tests/test_room_service.py::TestUpdateRoomStatus::test_all_valid_statuses[Fault]
+================= 25 failed, 70 passed, 101 warnings in 0.99s ==================

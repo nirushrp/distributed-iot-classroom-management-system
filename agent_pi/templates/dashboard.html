@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Dashboard</h1>
+    <p>
+      Welcome back,
+      <span style="color:#e94560;">{{ session.get('full_name','User') }}</span>
+      &nbsp;·&nbsp;
+      <span class="badge badge-role">{{ session.get('role','user') | title }}</span>
+    </p>
+  </div>
+</div>
+
+{% if session.get('role') in ['security', 'admin'] %}
+
+<div class="section-label">Security Staff Control Panel</div>
+
+<div class="grid-2" style="margin-bottom:1.25rem;">
+  <a href="{{ url_for('staff.update_status') }}" class="action-card">
+    <div class="action-icon">🔧</div>
+    <div class="action-title">Update Room Status</div>
+    <div class="action-desc">Set a room as Available, In Use, Maintenance, or Fault.</div>
+  </a>
+
+  <a href="{{ url_for('staff.report_fault') }}" class="action-card">
+    <div class="action-icon">⚠️</div>
+    <div class="action-title">Report Fault</div>
+    <div class="action-desc">Report a classroom issue to the Master Pi.</div>
+  </a>
+</div>
+
+<div class="card" style="margin-top:1rem;">
+  <div class="card-title">Security Notes</div>
+  <p style="color:#aaa; margin-top:.5rem;">
+    Use this portal to manage classroom status and respond to fault conditions.
+    Booking actions are hidden for security staff to keep the workflow clear.
+  </p>
+</div>
+
+{% else %}
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-value">{{ total_bookings }}</div>
+    <div class="stat-label">Total Bookings</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">{{ active_bookings }}</div>
+    <div class="stat-label">Active</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">{{ completed_bookings }}</div>
+    <div class="stat-label">Completed</div>
+  </div>
+</div>
+
+<div class="grid-2" style="margin-bottom:1.25rem;">
+  <a href="{{ url_for('booking.search_rooms') }}" class="action-card">
+    <div class="action-icon">🏫</div>
+    <div class="action-title">Find Room</div>
+    <div class="action-desc">Search available rooms and create a booking.</div>
+  </a>
+
+  <a href="{{ url_for('booking.my_bookings') }}" class="action-card">
+    <div class="action-icon">📋</div>
+    <div class="action-title">My Bookings</div>
+    <div class="action-desc">View token, QR code, check in, return, or cancel.</div>
+  </a>
+</div>
+
+<a href="{{ url_for('staff.report_fault') }}" class="action-card" style="margin-bottom:1.25rem;">
+  <div class="action-icon">⚠️</div>
+  <div class="action-title">Report Fault</div>
+  <div class="action-desc">Notify staff about a faulty room.</div>
+</a>
+
+{% endif %}
+
+{% endblock %}

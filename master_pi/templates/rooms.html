@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Manage Rooms - PIoT</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #1a1a2e; color: #eee; margin: 0; }
+        .navbar { background: #16213e; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; }
+        .navbar h1 { color: #e94560; margin: 0; font-size: 20px; }
+        .navbar a { color: #eee; text-decoration: none; margin-left: 20px; }
+        .container { padding: 30px; }
+        table { width: 100%; border-collapse: collapse; background: #16213e; border-radius: 10px; overflow: hidden; }
+        th { background: #0f3460; padding: 12px; text-align: left; }
+        td { padding: 12px; border-bottom: 1px solid #333; }
+        select { padding: 6px; border-radius: 4px; background: #0f3460; color: #eee; border: 1px solid #333; }
+        .btn { padding: 6px 12px; border: none; border-radius: 4px; cursor: pointer; color: white; background: #e94560; }
+        .available { color: #44aa44; }
+        .in-use { color: #ffaa00; }
+        .maintenance { color: #ff8800; }
+        .fault { color: #ff4444; }
+        .flash { padding: 10px; margin: 10px 0; border-radius: 5px; text-align: center; background: #44aa44; }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>Manage Rooms</h1>
+        <div><a href="/dashboard">Dashboard</a><a href="/logout">Logout</a></div>
+    </div>
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+        <div class="flash">{{ message }}</div>
+        {% endfor %}
+        {% endwith %}
+        <table>
+            <tr><th>Room</th><th>Status</th><th>Temp (C)</th><th>Humidity (%)</th><th>Pressure (hPa)</th><th>Update Status</th></tr>
+            {% for room in rooms %}
+            <tr>
+                <td>{{ room.room_name }}</td>
+                <td class="{{ room.status|lower|replace(' ', '-') }}">{{ room.status }}</td>
+                <td>{{ room.temperature }}</td>
+                <td>{{ room.humidity }}</td>
+                <td>{{ room.pressure }}</td>
+                <td>
+                    <form method="POST" action="/rooms/update/{{ room.room_id }}" style="display:flex;gap:5px;">
+                        <select name="status">
+                            <option value="Available">Available</option>
+                            <option value="In Use">In Use</option>
+                            <option value="Maintenance">Maintenance</option>
+                            <option value="Fault">Fault</option>
+                        </select>
+                        <button class="btn" type="submit">Update</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+</body>
+</html>

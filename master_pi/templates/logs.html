@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>System Logs - PIoT</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #1a1a2e; color: #eee; margin: 0; }
+        .navbar { background: #16213e; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; }
+        .navbar h1 { color: #e94560; margin: 0; font-size: 20px; }
+        .navbar a { color: #eee; text-decoration: none; margin-left: 20px; }
+        .container { padding: 30px; }
+        table { width: 100%; border-collapse: collapse; background: #16213e; border-radius: 10px; overflow: hidden; }
+        th { background: #0f3460; padding: 12px; text-align: left; }
+        td { padding: 12px; border-bottom: 1px solid #333; }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>System Logs</h1>
+        <div><a href="/dashboard">Dashboard</a><a href="/logout">Logout</a></div>
+    </div>
+    <div class="container">
+        <table>
+            <tr><th>ID</th><th>User</th><th>Action</th><th>Details</th><th>Time</th></tr>
+            {% for log in logs %}
+            <tr>
+                <td>{{ log.log_id }}</td>
+                <td>{{ log.full_name or 'System' }}</td>
+                <td>{{ log.action }}</td>
+                <td>{{ log.details }}</td>
+                <td>{{ log.timestamp }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+</body>
+</html>

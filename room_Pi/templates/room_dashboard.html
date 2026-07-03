@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Room Pi — A204 Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet"/>
+  <style>
+    :root{--bg:#0b0f1a;--surface:#111827;--border:#1e2d45;--muted:#3a4a62;--text:#e2eaf7;--sub:#6b7fa3;
+      --mono:'Space Mono',monospace;--sans:'Syne',sans-serif;
+      --green:#00e5a0;--orange:#ff8c42;--blue:#3b82f6;--red:#ff3d5a;--yellow:#fbbf24;--purple:#a78bfa;
+      --status-color:var(--green)}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh}
+    body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+      background:radial-gradient(ellipse 80% 50% at 20% 10%,rgba(0,229,160,.05) 0%,transparent 60%),
+                 radial-gradient(ellipse 60% 40% at 80% 80%,rgba(59,130,246,.04) 0%,transparent 60%)}
+    #fault-banner{display:none;background:var(--red);color:#fff;font-family:var(--mono);font-size:.78rem;
+      text-align:center;padding:.45rem;letter-spacing:.1em;text-transform:uppercase;animation:fblink 1s ease-in-out infinite}
+    @keyframes fblink{0%,100%{opacity:1}50%{opacity:.7}}
+    #anomaly-banner{display:none;background:var(--orange);color:#000;font-family:var(--mono);
+      font-size:.75rem;text-align:center;padding:.4rem;letter-spacing:.08em}
+    #qr-flash{display:none;font-family:var(--mono);font-size:.75rem;text-align:center;
+      padding:.4rem;letter-spacing:.1em;text-transform:uppercase}
+    header{position:sticky;top:0;z-index:100;background:rgba(11,15,26,.92);backdrop-filter:blur(12px);
+      border-bottom:1px solid var(--border);padding:0 2rem;height:58px;
+      display:flex;align-items:center;justify-content:space-between}
+    .logo{display:flex;align-items:center;gap:.6rem;font-weight:800;font-size:1rem}
+    .dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:pdot 2s ease-in-out infinite}
+    @keyframes pdot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.7)}}
+    .hdr-right{display:flex;align-items:center;gap:1.5rem;font-family:var(--mono);font-size:.73rem;color:var(--sub)}
+    #clock{color:var(--text)}
+    main{position:relative;z-index:1;max-width:1320px;margin:0 auto;padding:2rem 1.5rem 4rem}
+    .room-title{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:1.8rem}
+    .room-title h1{font-size:clamp(1.8rem,4.5vw,3rem);font-weight:800;letter-spacing:-.02em;line-height:1}
+    .room-title h1 span{color:var(--green)}
+    .refresh-note{font-family:var(--mono);font-size:.7rem;color:var(--sub);background:var(--surface);
+      border:1px solid var(--border);padding:.3rem .8rem;border-radius:20px}
+    .status-hero{border-radius:18px;border:1px solid var(--border);background:var(--surface);
+      padding:1.6rem 2rem;display:flex;align-items:center;justify-content:space-between;
+      flex-wrap:wrap;gap:1.2rem;margin-bottom:1.4rem;position:relative;overflow:hidden}
+    .status-hero::before{content:'';position:absolute;left:0;top:0;bottom:0;width:5px;
+      background:var(--status-color);border-radius:18px 0 0 18px;
+      box-shadow:0 0 18px var(--status-color);transition:background .4s,box-shadow .4s}
+    .sh-label{font-family:var(--mono);font-size:.7rem;color:var(--sub);text-transform:uppercase;letter-spacing:.12em;margin-bottom:.35rem}
+    .sh-value{font-size:1.9rem;font-weight:800;color:var(--status-color);transition:color .4s}
+    .state-btns{display:flex;gap:.55rem;flex-wrap:wrap}
+    .btn-s{font-family:var(--mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;
+      padding:.45rem 1rem;border-radius:8px;border:1px solid var(--border);background:transparent;
+      color:var(--sub);cursor:pointer;transition:all .2s}
+    .btn-s.av:hover,.btn-s.av.act{background:var(--green);border-color:var(--green);color:#000}
+    .btn-s.iu:hover,.btn-s.iu.act{background:var(--orange);border-color:var(--orange);color:#fff}
+    .btn-s.mn:hover,.btn-s.mn.act{background:var(--blue);border-color:var(--blue);color:#fff}
+    .btn-s.ft:hover,.btn-s.ft.act{background:var(--red);border-color:var(--red);color:#fff}
+    .sensor-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem;margin-bottom:1.4rem}
+    @media(max-width:600px){.sensor-grid{grid-template-columns:1fr}}
+    .sensor-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;
+      padding:1.4rem 1.3rem;transition:transform .2s,border-color .2s}
+    .sensor-card:hover{transform:translateY(-3px);border-color:var(--muted)}
+    .sc-icon{font-size:1.6rem;margin-bottom:.7rem;display:block}
+    .sc-label{font-family:var(--mono);font-size:.68rem;color:var(--sub);text-transform:uppercase;letter-spacing:.12em;margin-bottom:.25rem}
+    .sc-value{font-family:var(--mono);font-size:2.1rem;font-weight:700;line-height:1}
+    .sc-unit{font-size:.85rem;color:var(--sub);margin-left:.15rem}
+    .sc-bar-wrap{margin-top:.9rem;height:3px;background:var(--border);border-radius:99px;overflow:hidden}
+    .sc-bar{height:100%;border-radius:99px;transition:width .8s ease}
+    #tc .sc-value{color:var(--orange)}#tc .sc-bar{background:linear-gradient(90deg,var(--orange),var(--red))}
+    #hc .sc-value{color:var(--blue)}#hc .sc-bar{background:linear-gradient(90deg,var(--blue),var(--green))}
+    #pc .sc-value{color:var(--purple)}#pc .sc-bar{background:linear-gradient(90deg,var(--purple),var(--blue))}
+    /* enhancement row */
+    .enh-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1.1rem;margin-bottom:1.4rem}
+    @media(max-width:1000px){.enh-row{grid-template-columns:1fr 1fr}}
+    @media(max-width:620px){.enh-row{grid-template-columns:1fr}}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.4rem}
+    .card-title{font-family:var(--mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.12em;
+      color:var(--sub);margin-bottom:1rem;display:flex;align-items:center;gap:.5rem}
+    .card-title::before{content:'';width:5px;height:5px;border-radius:50%;background:currentColor;flex-shrink:0}
+    .enh-tag{font-family:var(--mono);font-size:.62rem;padding:.18rem .6rem;border-radius:99px;
+      text-transform:uppercase;letter-spacing:.07em}
+    .tag-ai{background:rgba(167,139,250,.15);color:var(--purple);border:1px solid rgba(167,139,250,.3)}
+    .tag-qr{background:rgba(0,229,160,.12);color:var(--green);border:1px solid rgba(0,229,160,.3)}
+    /* anomaly */
+    .anomaly-row{display:flex;align-items:center;gap:1.2rem;margin-top:.6rem}
+    .dial-wrap{position:relative;width:72px;height:72px;flex-shrink:0}
+    .dial-wrap svg{width:100%;height:100%}
+    .dial-score{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+      font-family:var(--mono);font-size:.82rem;font-weight:700}
+    .anomaly-status{font-size:.95rem;font-weight:700;margin-bottom:.3rem}
+    .anomaly-msg{font-family:var(--mono);font-size:.68rem;color:var(--sub);line-height:1.5}
+    /* prediction */
+    .pred-big{font-family:var(--mono);font-size:2.8rem;font-weight:700;color:var(--purple);line-height:1;margin:.4rem 0}
+    .pred-will{font-size:.9rem;font-weight:600;margin-bottom:.4rem}
+    .pred-meta{font-family:var(--mono);font-size:.68rem;color:var(--sub);margin-bottom:.8rem}
+    .prob-track{height:5px;background:var(--border);border-radius:99px;overflow:hidden;margin-bottom:.9rem}
+    .prob-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--purple),var(--blue));transition:width 1s ease}
+    .fc-bars{display:flex;align-items:flex-end;gap:3px;height:52px}
+    .fc-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;height:100%}
+    .fc-bar-track{flex:1;width:100%;background:var(--border);border-radius:3px;
+      display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
+    .fc-bar{border-radius:3px;transition:height .7s ease}
+    .fc-lbl{font-family:var(--mono);font-size:.56rem;color:var(--muted)}
+    /* QR card */
+    .qr-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;
+      padding:1.4rem;display:flex;flex-direction:column;gap:.85rem}
+    .scanner-status{display:flex;align-items:center;gap:.7rem;padding:.55rem .9rem;
+      border-radius:10px;background:var(--bg);border:1px solid var(--border)}
+    .scanner-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;background:var(--muted);transition:all .4s}
+    .scanner-dot.on{background:var(--green);box-shadow:0 0 8px var(--green);animation:sdot 1.5s ease-in-out infinite}
+    @keyframes sdot{0%,100%{box-shadow:0 0 8px var(--green)}50%{box-shadow:0 0 18px var(--green)}}
+    .scanner-lbl{font-family:var(--mono);font-size:.7rem;color:var(--sub)}
+    .scanner-lbl strong{color:var(--text)}
+    .qr-steps{display:flex;flex-direction:column;gap:.4rem}
+    .qr-step{display:flex;align-items:flex-start;gap:.65rem}
+    .step-n{width:19px;height:19px;border-radius:50%;flex-shrink:0;font-family:var(--mono);font-size:.62rem;
+      font-weight:700;display:flex;align-items:center;justify-content:center;
+      background:var(--border);color:var(--sub);transition:all .3s}
+    .step-n.done{background:rgba(0,229,160,.2);color:var(--green)}
+    .step-txt{font-family:var(--mono);font-size:.7rem;color:var(--sub);line-height:1.5;padding-top:1px}
+    .step-txt strong{color:var(--text)}
+    .last-scan{border-radius:10px;padding:.65rem 1rem;border:1px solid var(--border);
+      display:flex;align-items:center;gap:.75rem;transition:border-color .4s,background .4s}
+    .last-scan.accepted{border-color:rgba(0,229,160,.4);background:rgba(0,229,160,.06)}
+    .last-scan.rejected{border-color:rgba(255,61,90,.4);background:rgba(255,61,90,.06)}
+    .scan-icon{font-size:1.2rem;flex-shrink:0}
+    .scan-info{flex:1}
+    .scan-result{font-size:.85rem;font-weight:700}
+    .scan-token{font-family:var(--mono);font-size:.65rem;color:var(--sub);margin-top:.1rem}
+    .scan-time{font-family:var(--mono);font-size:.62rem;color:var(--muted)}
+    .token-row{display:flex;gap:.5rem}
+    .token-inp{flex:1;background:var(--bg);border:1px solid var(--border);color:var(--text);
+      font-family:var(--mono);font-size:.75rem;padding:.46rem .8rem;border-radius:8px;outline:none;
+      letter-spacing:.1em;transition:border-color .2s}
+    .token-inp:focus{border-color:var(--green)}
+    .token-inp::placeholder{color:var(--muted);text-transform:none;letter-spacing:.03em}
+    .btn-val{font-family:var(--mono);font-size:.68rem;text-transform:uppercase;letter-spacing:.07em;
+      padding:.46rem .9rem;border-radius:8px;background:var(--green);color:#000;border:none;
+      cursor:pointer;font-weight:700;transition:opacity .2s;white-space:nowrap}
+    .btn-val:hover{opacity:.85}
+    .token-fb{font-family:var(--mono);font-size:.68rem;min-height:1rem;margin-top:.3rem}
+    /* bottom row */
+    .bottom-row{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem}
+    @media(max-width:800px){.bottom-row{grid-template-columns:1fr}}
+    .bk-item{display:flex;align-items:center;gap:.9rem;padding:.65rem 0;border-bottom:1px solid var(--border)}
+    .bk-item:last-child{border-bottom:none}
+    .bk-time{font-family:var(--mono);font-size:.75rem;color:var(--sub);min-width:88px}
+    .bk-info{flex:1}
+    .bk-name{font-size:.88rem;font-weight:600}
+    .bk-id{font-family:var(--mono);font-size:.65rem;color:var(--sub)}
+    .bk-badge{font-family:var(--mono);font-size:.63rem;padding:.18rem .55rem;border-radius:99px;text-transform:uppercase;letter-spacing:.05em}
+    .b-done{background:rgba(107,127,163,.12);color:var(--sub);border:1px solid var(--border)}
+    .b-now{background:rgba(0,229,160,.12);color:var(--green);border:1px solid rgba(0,229,160,.3)}
+    .b-next{background:rgba(59,130,246,.12);color:var(--blue);border:1px solid rgba(59,130,246,.3)}
+    .b-up{background:rgba(107,127,163,.07);color:var(--muted);border:1px solid var(--border)}
+    .log-list{max-height:230px;overflow-y:auto}
+    .log-entry{display:flex;gap:.7rem;padding:.4rem 0;border-bottom:1px solid rgba(30,45,69,.5);
+      font-family:var(--mono);font-size:.7rem;animation:sli .3s ease}
+    @keyframes sli{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+    .log-entry:last-child{border-bottom:none}
+    .log-ts{color:var(--muted);flex-shrink:0}.log-msg{color:var(--sub)}
+    .log-msg.ok{color:var(--green)}.log-msg.warn{color:var(--orange)}
+    .log-msg.err{color:var(--red)}.log-msg.qr{color:var(--green)}
+    #fault-overlay{display:none;position:fixed;inset:0;z-index:200;pointer-events:none;
+      background:rgba(255,61,90,.07);animation:ffl 1s ease-in-out infinite}
+    @keyframes ffl{0%,100%{opacity:0}50%{opacity:1}}
+    ::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:var(--muted);border-radius:99px}
+  </style>
+</head>
+<body>
+<div id="fault-banner">FAULT DETECTED - MASTER PI NOTIFIED</div>
+<div id="anomaly-banner">AI ANOMALY DETECTED - Unusual sensor pattern</div>
+<div id="qr-flash"></div>
+<div id="fault-overlay"></div>
+
+<header>
+  <div class="logo"><div class="dot"></div>Room Pi Dashboard</div>
+  <div class="hdr-right">
+    <span>ROOM A204</span>
+    <span id="clock">--:--:--</span>
+    <span id="cdb">10s</span>
+  </div>
+</header>
+
+<main>
+  <div class="room-title">
+    <h1>Classroom <span>A204</span></h1>
+    <span class="refresh-note">Live updates every 10s</span>
+  </div>
+
+  <div class="status-hero">
+    <div>
+      <div class="sh-label">Current Status</div>
+      <div class="sh-value" id="status-text">{{ status }}</div>
+    </div>
+    <div class="state-btns">
+      <button class="btn-s av" onclick="setStatus('Available')">Available</button>
+      <button class="btn-s iu" onclick="setStatus('In Use')">In Use</button>
+      <button class="btn-s mn" onclick="setStatus('Maintenance')">Maintenance</button>
+      <button class="btn-s ft" onclick="setStatus('Fault')">Fault</button>
+    </div>
+  </div>
+
+  <div class="sensor-grid">
+    <div class="sensor-card" id="tc">
+      <span class="sc-icon">🌡️</span><div class="sc-label">Temperature</div>
+      <div class="sc-value"><span id="tv">{{ temperature }}</span><span class="sc-unit">°C</span></div>
+      <div class="sc-bar-wrap"><div class="sc-bar" id="tb"></div></div>
+    </div>
+    <div class="sensor-card" id="hc">
+      <span class="sc-icon">💧</span><div class="sc-label">Humidity</div>
+      <div class="sc-value"><span id="hv">{{ humidity }}</span><span class="sc-unit">%</span></div>
+      <div class="sc-bar-wrap"><div class="sc-bar" id="hb"></div></div>
+    </div>
+    <div class="sensor-card" id="pc">
+      <span class="sc-icon">🌬️</span><div class="sc-label">Pressure</div>
+      <div class="sc-value"><span id="pv">{{ pressure }}</span><span class="sc-unit">hPa</span></div>
+      <div class="sc-bar-wrap"><div class="sc-bar" id="pb"></div></div>
+    </div>
+  </div>
+
+  <!-- Enhancement row: Anomaly | Prediction | QR -->
+  <div class="enh-row">
+
+    <!-- Enhancement 1: Anomaly Detection -->
+    <div class="card">
+      <div class="card-title" style="color:var(--orange)">
+        AI Anomaly Detection
+        <span class="enh-tag tag-ai" style="margin-left:auto">Isolation Forest</span>
+      </div>
+      <div class="anomaly-row">
+        <div class="dial-wrap">
+          <svg viewBox="0 0 72 72">
+            <circle cx="36" cy="36" r="28" fill="none" stroke="#1e2d45" stroke-width="6"/>
+            <circle id="dial-ring" cx="36" cy="36" r="28" fill="none" stroke="var(--green)"
+              stroke-width="6" stroke-dasharray="176" stroke-dashoffset="176"
+              stroke-linecap="round" transform="rotate(-90 36 36)"
+              style="transition:stroke-dashoffset 1s ease,stroke .4s"/>
+          </svg>
+          <div class="dial-score" id="dial-score" style="color:var(--green)">0%</div>
+        </div>
+        <div>
+          <div class="anomaly-status" id="anomaly-status">✓ Normal</div>
+          <div class="anomaly-msg" id="anomaly-msg">{{ anomaly.message }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Enhancement 2: Occupancy Prediction -->
+    <div class="card">
+      <div class="card-title" style="color:var(--purple)">
+        AI Occupancy Forecast
+        <span class="enh-tag tag-ai" style="margin-left:auto">Random Forest</span>
+      </div>
+      <div class="sc-label">Next hour probability</div>
+      <div class="pred-big" id="pred-pct">{{ (prediction.probability * 100) | int }}%</div>
+      <div class="pred-will" id="pred-will">
+        {% if prediction.will_be_used %}🟠 Expect occupancy{% else %}🟢 Likely free{% endif %}
+      </div>
+      <div class="pred-meta">
+        At <span id="pred-hour">{{ prediction.next_hour }}</span>
+        &nbsp;&middot;&nbsp;<span id="pred-conf">{{ prediction.confidence }}</span> confidence
+      </div>
+      <div class="prob-track"><div class="prob-fill" id="prob-fill" style="width:{{ (prediction.probability*100)|int }}%"></div></div>
+      <div class="fc-bars" id="fc-bars">
+        {% for slot in daily_forecast %}
+        <div class="fc-col">
+          <div class="fc-bar-track">
+            <div class="fc-bar" style="height:{{ (slot.probability*100)|int }}%;background:{% if slot.probability>=0.6 %}var(--green){% elif slot.probability>=0.3 %}var(--yellow){% else %}var(--blue){% endif %}"></div>
+          </div>
+          <div class="fc-lbl">{{ slot.hour }}</div>
+        </div>
+        {% else %}
+        <span style="font-family:var(--mono);font-size:.7rem;color:var(--sub)">Loading...</span>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Enhancement 3: QR Code Check-in -->
+    <div class="qr-card">
+      <div class="card-title" style="color:var(--green);margin-bottom:0">
+        QR Code Check-in
+        <span class="enh-tag tag-qr" style="margin-left:auto">Webcam + pyzbar</span>
+      </div>
+      <div class="scanner-status">
+        <div class="scanner-dot on" id="scanner-dot"></div>
+        <div class="scanner-lbl">
+          <strong id="scanner-lbl-txt">Webcam scanning...</strong><br>
+          Hold QR code to webcam to check in
+        </div>
+      </div>
+      <div class="qr-steps">
+        <div class="qr-step">
+          <div class="step-n done">1</div>
+          <div class="step-txt"><strong>Book on Agent Pi</strong> — receive one-time token QR</div>
+        </div>
+        <div class="qr-step">
+          <div class="step-n done">2</div>
+          <div class="step-txt"><strong>Walk to Room Pi</strong> — hold phone to webcam</div>
+        </div>
+        <div class="qr-step">
+          <div class="step-n" id="step3">3</div>
+          <div class="step-txt"><strong>Token validated</strong> — Master Pi confirms, room set In Use</div>
+        </div>
+      </div>
+      <div class="last-scan" id="last-scan-row">
+        <div class="scan-icon" id="scan-icon">🔍</div>
+        <div class="scan-info">
+          <div class="scan-result" id="scan-result">Awaiting first scan...</div>
+          <div class="scan-token" id="scan-token">No scan yet this session</div>
+        </div>
+        <div class="scan-time" id="scan-time"></div>
+      </div>
+      <div>
+        <div class="sc-label" style="margin-bottom:.4rem">Manual token fallback</div>
+        <div class="token-row">
+          <input class="token-inp" id="token-inp" placeholder="Paste token here..." maxlength="64"/>
+          <button class="btn-val" onclick="submitToken()">Validate</button>
+        </div>
+        <div class="token-fb" id="token-fb"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Bottom row: bookings + log -->
+  <div class="bottom-row">
+    <div class="card">
+      <div class="card-title">Today's Bookings</div>
+
+      <div id="today-bookings-list">
+        {% if today_bookings %}
+          {% for b in today_bookings %}
+          <div class="bk-item">
+            <div class="bk-time">
+              {{ b.start_time[11:16] }}-{{ b.end_time[11:16] }}
+            </div>
+
+            <div class="bk-info">
+              {% if b.token_used %}
+                <div class="bk-name">Welcome, {{ b.full_name }}</div>
+                <div class="bk-id">Checked in successfully</div>
+              {% else %}
+                <div class="bk-name">{{ b.full_name }}</div>
+                <div class="bk-id">Yet to attend</div>
+              {% endif %}
+            </div>
+
+            {% if b.token_used %}
+              <span class="bk-badge b-done">Done</span>
+            {% else %}
+              <span class="bk-badge b-next">Yet to attend</span>
+            {% endif %}
+          </div>
+          {% endfor %}
+       {% else %}
+          <div class="bk-item">
+            <div class="bk-info">
+              <div class="bk-name">No bookings for today</div>
+              <div class="bk-id">This room is currently free from bookings.</div>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column">
+      <div class="card-title">Live Activity Log</div>
+      <div class="log-list" id="log-list"></div>
+    </div>
+  </div>
+</main>
+
+<script>
+  /* ============================================================
+     FIX: fetchData only calls /api/data.
+     setStatus(s, silent=false) — when silent=true (called from
+     poll) it NEVER fires /set/ so no JSON parse crash.
+  ============================================================ */
+  var countdown = 10;
+
+  setInterval(function() {
+    document.getElementById('clock').textContent = new Date().toTimeString().slice(0,8);
+    countdown--;
+    document.getElementById('cdb').textContent = countdown + 's';
+    if (countdown <= 0) { countdown = 10; fetchData(); }
+  }, 1000);
+
+  function fetchData() {
+    fetch('/api/data')
+      .then(function(r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      })
+      .then(applyData)
+      .catch(function(e) { addLog('API fetch failed: ' + e.message, 'warn'); });
+  }
+
+  /* Sensors */
+  function updateSensors(t, h, p) {
+    document.getElementById('tv').textContent = parseFloat(t).toFixed(1);
+    document.getElementById('hv').textContent = parseFloat(h).toFixed(1);
+    document.getElementById('pv').textContent = parseFloat(p).toFixed(1);
+    document.getElementById('tb').style.width = Math.min((t/50)*100,100) + '%';
+    document.getElementById('hb').style.width = Math.min(h,100) + '%';
+    document.getElementById('pb').style.width = Math.min(((p-900)/200)*100,100) + '%';
+  }
+
+  /* Status — silent=true means called from poll, do NOT fire /set/ */
+  var statusColors = {
+    'Available':'var(--green)','In Use':'var(--orange)',
+    'Maintenance':'var(--blue)','Fault':'var(--red)'
+  };
+  var btnMap = {'Available':'av','In Use':'iu','Maintenance':'mn','Fault':'ft'};
+
+  function setStatus(s, silent) {
+    document.getElementById('status-text').textContent = s;
+    document.getElementById('status-text').style.color = statusColors[s] || 'var(--green)';
+    document.documentElement.style.setProperty('--status-color', statusColors[s] || 'var(--green)');
+    document.querySelectorAll('.btn-s').forEach(function(b){ b.classList.remove('act'); });
+    var b = document.querySelector('.btn-s.' + (btnMap[s] || 'av'));
+    if (b) b.classList.add('act');
+    var isF = s === 'Fault';
+    document.getElementById('fault-banner').style.display = isF ? 'block' : 'none';
+    document.getElementById('fault-overlay').style.display = isF ? 'block' : 'none';
+    if (!silent) {
+      addLog('Status set to ' + s, isF ? 'err' : 'ok');
+      fetch('/set/' + s.toLowerCase().replace(/ /g,''));
+    }
+  }
+
+  /* Enhancement 1: Anomaly */
+  function updateAnomaly(a) {
+    var score = Math.min(Math.max(a.score || 0, 0), 1);
+    var pct = Math.round(score * 100);
+    document.getElementById('dial-ring').style.strokeDashoffset = 176 - (176 * score);
+    document.getElementById('dial-score').textContent = pct + '%';
+    var col = a.is_anomaly ? 'var(--red)' : score > 0.4 ? 'var(--orange)' : 'var(--green)';
+    document.getElementById('dial-ring').style.stroke = col;
+    document.getElementById('dial-score').style.color = col;
+    document.getElementById('anomaly-status').textContent =
+      a.is_anomaly ? 'Anomaly Detected' : score > 0.4 ? 'Slightly Unusual' : 'Normal';
+    document.getElementById('anomaly-status').style.color = col;
+    document.getElementById('anomaly-msg').textContent = a.message || '';
+    document.getElementById('anomaly-banner').style.display = a.is_anomaly ? 'block' : 'none';
+    if (a.is_anomaly) addLog('Anomaly: ' + a.message, 'err');
+  }
+
+  /* Enhancement 2: Prediction */
+  function updatePrediction(pred) {
+    var pct = Math.round(pred.probability * 100);
+    document.getElementById('pred-pct').textContent = pct + '%';
+    document.getElementById('pred-will').textContent =
+      pred.will_be_used ? 'Expect occupancy next hour' : 'Likely free next hour';
+    document.getElementById('pred-will').style.color =
+      pred.will_be_used ? 'var(--orange)' : 'var(--green)';
+    document.getElementById('pred-hour').textContent = pred.next_hour || '--:--';
+    document.getElementById('pred-conf').textContent = pred.confidence || '--';
+    document.getElementById('prob-fill').style.width = pct + '%';
+  }
+
+  function updateForecast(forecast) {
+    var c = document.getElementById('fc-bars');
+    c.innerHTML = '';
+    if (!forecast || !forecast.length) return;
+    forecast.forEach(function(f) {
+      var p = f.probability;
+      var h = Math.round(p * 100);
+      var col = p >= 0.6 ? 'var(--green)' : p >= 0.3 ? 'var(--yellow)' : 'var(--blue)';
+      /* f.hour is a number like 18 — use it directly, no .replace() */
+      var lbl = String(f.hour);
+      c.innerHTML += '<div class="fc-col"><div class="fc-bar-track"><div class="fc-bar" style="height:' +
+        Math.max(h,2) + '%;background:' + col + '"></div></div><div class="fc-lbl">' + lbl + '</div></div>';
+    });
+  }
+
+  /* Enhancement 3: QR */
+  var lastQRTime = null;
+
+  function updateQR(qr) {
+    if (!qr) return;
+    var dot = document.getElementById('scanner-dot');
+    var lbl = document.getElementById('scanner-lbl-txt');
+    if (qr.scanner_running) { dot.classList.add('on'); lbl.textContent = 'Webcam scanning...'; }
+    else { dot.classList.remove('on'); lbl.textContent = 'Scanner offline'; }
+    if (!qr.last_result) return;
+    /* only act on new scan */
+    if (qr.last_time && qr.last_time === lastQRTime) return;
+    lastQRTime = qr.last_time;
+    var row = document.getElementById('last-scan-row');
+    row.className = 'last-scan ' + qr.last_result;
+    document.getElementById('scan-icon').textContent = qr.last_result === 'accepted' ? 'OK' : 'X';
+    document.getElementById('scan-result').textContent =
+      qr.last_result === 'accepted' ? 'Access granted' : 'Token rejected';
+    document.getElementById('scan-token').textContent = 'Token: ' + (qr.last_token || 'null');
+    document.getElementById('scan-time').textContent = qr.last_time || '';
+    document.getElementById('step3').className = 'step-n' + (qr.last_result === 'accepted' ? ' done' : '');
+    addLog(qr.last_result === 'accepted'
+      ? 'QR accepted: ' + qr.last_token + ' - room set to In Use'
+      : 'QR rejected: ' + qr.last_token, qr.last_result === 'accepted' ? 'qr' : 'err');
+    showQRFlash(qr.last_result);
+  }
+
+  function showQRFlash(result) {
+    var b = document.getElementById('qr-flash');
+    b.style.background = result === 'accepted' ? 'rgba(0,229,160,.85)' : 'rgba(255,61,90,.85)';
+    b.style.color = result === 'accepted' ? '#000' : '#fff';
+    b.textContent = result === 'accepted' ? 'QR CHECK-IN ACCEPTED' : 'QR TOKEN REJECTED';
+    b.style.display = 'block'; b.style.opacity = '1';
+    setTimeout(function(){ b.style.opacity = '0'; setTimeout(function(){ b.style.display='none'; }, 400); }, 3000);
+  }
+
+  function submitToken() {
+    var inp = document.getElementById('token-inp');
+    var fb = document.getElementById('token-fb');
+    var tok = inp.value.trim();
+    if (!tok) { fb.style.color = 'var(--red)'; fb.textContent = 'Enter a token first.'; return; }
+    fb.style.color = 'var(--sub)'; fb.textContent = 'Validating with Master Pi...';
+    fetch('/qr/validate/' + tok)
+      .then(function(r) { return r.json(); })
+      .then(function(d) {
+        if (d.valid) {
+          fb.style.color = 'var(--green)';
+          fb.textContent = 'Accepted - room set to In Use';
+          inp.value = '';
+          setStatus('In Use', true);
+          showQRFlash('accepted');
+          addLog('Manual token accepted: ' + tok, 'qr');
+        } else {
+          fb.style.color = 'var(--red)';
+          fb.textContent = 'Invalid or already used token';
+          showQRFlash('rejected');
+          addLog('Manual token rejected: ' + tok, 'err');
+        }
+      })
+      .catch(function() { fb.style.color = 'var(--red)'; fb.textContent = 'Could not reach Master Pi.'; });
+  }
+  document.addEventListener('DOMContentLoaded', function() {
+    document.getElementById('token-inp').addEventListener('keydown', function(e){
+      if (e.key === 'Enter') submitToken();
+    });
+  });
+
+  /* Apply all data from /api/data — silent=true so setStatus never fires /set/ */
+  function applyData(d) {
+    try {
+      if (d.temperature !== undefined) updateSensors(d.temperature, d.humidity, d.pressure);
+      if (d.status)         setStatus(d.status, true);
+      if (d.anomaly)        updateAnomaly(d.anomaly);
+      if (d.prediction)     updatePrediction(d.prediction);
+      if (d.daily_forecast) updateForecast(d.daily_forecast);
+      if (d.qr)             updateQR(d.qr);
+      if (d.today_bookings) renderTodayBookings(d.today_bookings);
+      addLog('Data refreshed', 'ok');
+    } catch(e) {
+      addLog('applyData error: ' + e.message, 'err');
+    }
+  }
+function formatBookingTime(value) {
+  if (!value) return '--:--';
+  var clean = String(value).replace('T', ' ');
+  var timePart = clean.split(' ')[1] || clean;
+  return timePart.slice(0, 5);
+}
+
+function escapeText(value) {
+  return String(value || '').replace(/[&<>"']/g, function(c) {
+    return {
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    }[c];
+  });
+}
+
+function renderTodayBookings(bookings) {
+  var box = document.getElementById('today-bookings-list');
+  if (!box) return;
+
+  box.innerHTML = '';
+
+  if (!bookings || bookings.length === 0) {
+    box.innerHTML =
+      '<div class="bk-item">' +
+        '<div class="bk-info">' +
+          '<div class="bk-name">No bookings for today</div>' +
+          '<div class="bk-id">This room is currently free from bookings.</div>' +
+        '</div>' +
+      '</div>';
+    return;
+  }
+
+  bookings.forEach(function(b) {
+    var start = formatBookingTime(b.start_time);
+    var end = formatBookingTime(b.end_time);
+    var name = escapeText(b.full_name || 'Booked user');
+    var checkedIn = b.token_used === true || b.token_used === 1 || b.token_used === '1';
+
+    var title = checkedIn ? 'Welcome, ' + name : name;
+    var subtitle = checkedIn ? 'Checked in successfully' : 'Yet to attend';
+    var badgeClass = checkedIn ? 'b-done' : 'b-next';
+    var badgeText = checkedIn ? 'Done' : 'Yet to attend';
+
+    box.innerHTML +=
+      '<div class="bk-item">' +
+        '<div class="bk-time">' + start + '-' + end + '</div>' +
+        '<div class="bk-info">' +
+          '<div class="bk-name">' + title + '</div>' +
+          '<div class="bk-id">' + subtitle + '</div>' +
+        '</div>' +
+        '<span class="bk-badge ' + badgeClass + '">' + badgeText + '</span>' +
+      '</div>';
+  });
+}
+
+  /* Log */
+  var logList = document.getElementById('log-list');
+  function addLog(msg, cls) {
+    cls = cls || '';
+    var ts = new Date().toTimeString().slice(0,8);
+    var el = document.createElement('div'); el.className = 'log-entry';
+    el.innerHTML = '<span class="log-ts">' + ts + '</span><span class="log-msg ' + cls + '">' + msg + '</span>';
+    logList.prepend(el);
+    if (logList.children.length > 60) logList.removeChild(logList.lastChild);
+  }
+
+  /* Init from Jinja2 values on first load */
+  (function init() {
+    setStatus('{{ status }}', true);
+    updateSensors({{ temperature }}, {{ humidity }}, {{ pressure }});
+    updateAnomaly({{ anomaly | tojson }});
+    updatePrediction({{ prediction | tojson }});
+    updateForecast({{ daily_forecast | tojson }});
+    var qs = {{ qr_state | tojson }};
+    if (qs && qs.last_result) updateQR({scanner_running:true,last_token:qs.last_token,last_result:qs.last_result,last_time:qs.last_time});
+    renderTodayBookings({{ today_bookings | tojson }});
+    ['System online','MQTT connected','Sensor loop active',
+     'AI anomaly model warming up','AI occupancy predictor loading',
+     'QR scanner started - webcam active'].reverse()
+      .forEach(function(m,i){ addLog(m, i===0?'qr':'ok'); });
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+{% block title %}Find a Classroom{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <h1>Find a Classroom</h1>
+    <p>
+      {% if session.get('role') in ['security','admin'] %}
+        Security view — all rooms and their current status
+      {% else %}
+        Search available rooms by date and time
+      {% endif %}
+    </p>
+  </div>
+</div>
+
+<!-- Search Form -->
+<div class="card">
+  <div class="card-title">Search Criteria</div>
+  <form method="POST" action="{{ url_for('booking.search_rooms') }}">
+    <div class="grid-2">
+      <div class="form-group">
+        <label>Date</label>
+        <input type="date" name="date" value="{{ search.date or '' }}" required>
+      </div>
+      <div class="form-group">
+        <label>Room ID (optional)</label>
+        <input type="text" name="room_id"
+               value="{{ search.room_id or '' }}"
+               placeholder="e.g. A101 — leave blank for all">
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="form-group">
+        <label>Start Time</label>
+        <input type="time" name="start_time"
+               value="{{ search.start_time or '08:00' }}" required>
+      </div>
+      <div class="form-group">
+        <label>End Time</label>
+        <input type="time" name="end_time"
+               value="{{ search.end_time or '10:00' }}" required>
+      </div>
+    </div>
+    <button type="submit" class="btn btn-primary">Search Rooms</button>
+  </form>
+</div>
+
+<!-- Available Rooms — shown after search for all users -->
+{% if rooms %}
+<div class="card" style="padding:0; overflow:hidden;">
+  <div style="padding:1rem 1.5rem; border-bottom:1px solid #21262d;
+              display:flex; justify-content:space-between; align-items:center;">
+    <span class="card-title" style="margin:0;">
+      {{ rooms|length }} Available Room(s)
+    </span>
+    <span style="color:#8b949e; font-size:.82rem;">
+      {{ search.date }} {{ search.start_time }} – {{ search.end_time }}
+    </span>
+  </div>
+  <div style="display:grid;
+              grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+              gap:1rem; padding:1.25rem;">
+    {% for room in rooms %}
+    <div class="room-card">
+      <div style="display:flex; justify-content:space-between;
+                  align-items:start; margin-bottom:.75rem;">
+        <div>
+          <div class="room-name">{{ room.room_name }}</div>
+          <div class="room-id">Room ID: {{ room.room_id }}</div>
+        </div>
+        <span class="badge badge-available">Available</span>
+      </div>
+      {% if room.temperature is not none %}
+      <div class="room-env">
+        🌡️ {{ room.temperature }}°C &nbsp;
+        💧 {{ room.humidity }}% &nbsp;
+        🔵 {{ room.pressure }} hPa
+      </div>
+      {% endif %}
+      <form method="POST" action="{{ url_for('booking.book_room') }}">
+        <input type="hidden" name="room_id"   value="{{ room.room_id }}">
+        <input type="hidden" name="room_name" value="{{ room.room_name }}">
+        <input type="hidden" name="date"       value="{{ search.date }}">
+        <input type="hidden" name="start_time" value="{{ search.start_time }}">
+        <input type="hidden" name="end_time"   value="{{ search.end_time }}">
+        <button type="submit" class="btn btn-primary btn-sm btn-full">
+          Book {{ room.room_name }}
+        </button>
+      </form>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% elif search and not is_security %}
+<div class="card" style="text-align:center; padding:3rem;">
+  <div style="font-size:2.5rem; margin-bottom:.75rem;">🔍</div>
+  <p style="color:#8b949e;">No rooms available for the selected criteria.</p>
+</div>
+{% endif %}
+
+<!-- Security Staff — All Rooms Table (status as text only) -->
+{% if is_security and all_rooms %}
+<div class="card" style="padding:0; overflow:hidden; margin-top:1.25rem;">
+  <div style="padding:1rem 1.5rem; border-bottom:1px solid #21262d;">
+    <span class="card-title" style="margin:0;">
+      🔧 All Rooms — Security Staff View ({{ all_rooms|length }} rooms)
+    </span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Room ID</th>
+          <th>Room Name</th>
+          <th>Status</th>
+          <th>Temperature</th>
+          <th>Humidity</th>
+          <th>Pressure</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for room in all_rooms %}
+        <tr>
+          <td style="font-family:monospace; color:#8b949e;">
+            {{ room.room_id }}
+          </td>
+          <td style="font-weight:600; color:#58a6ff;">
+            {{ room.room_name }}
+          </td>
+          <td>
+            {% set s = room.status | lower %}
+            {% if s == 'available' %}
+              <span class="badge badge-available">Available</span>
+            {% elif s == 'in use' %}
+              <span class="badge badge-inuse">In Use</span>
+            {% elif s == 'maintenance' %}
+              <span class="badge badge-maintenance">Maintenance</span>
+            {% elif s == 'fault' %}
+              <span class="badge badge-fault">⚠ Fault</span>
+            {% else %}
+              <span class="badge badge-role">{{ room.status }}</span>
+            {% endif %}
+          </td>
+          <td style="font-size:.85rem; color:#8b949e;">
+            {% if room.temperature %}{{ room.temperature }}°C{% else %}—{% endif %}
+          </td>
+          <td style="font-size:.85rem; color:#8b949e;">
+            {% if room.humidity %}{{ room.humidity }}%{% else %}—{% endif %}
+          </td>
+          <td style="font-size:.85rem; color:#8b949e;">
+            {% if room.pressure %}{{ room.pressure }} hPa{% else %}—{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div style="padding:1rem 1.5rem; border-top:1px solid #21262d;">
+    <a href="{{ url_for('staff.update_status') }}" class="btn btn-primary btn-sm">
+      🔧 Go to Room Status Update
+    </a>
+  </div>
+</div>
+{% elif is_security and not all_rooms %}
+<div class="card" style="text-align:center; padding:2rem;">
+  <p style="color:#8b949e;">No rooms found. Make sure Master Pi is running.</p>
+</div>
+{% endif %}
+
+{% endblock %}
+{% block scripts %}
+<script>
+  const d = document.querySelector('input[name="date"]');
+  if (d && !d.value) d.value = new Date().toISOString().split('T')[0];
+  if (d) d.min = new Date().toISOString().split('T')[0];
+</script>
+{% endblock %}
